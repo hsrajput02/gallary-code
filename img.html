@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HS Gallery</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    :root {
+      --base-clr: #11121a;
+      --line-clr: #42434a;
+      --hover-clr: #222533;
+      --text-clr: #e6e6ef;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--base-clr);
+      color: var(--text-clr);
+      display: grid;
+      grid-template-columns: auto 1fr;
+    }
+
+    /* Sidebar */
+    #sidebar {
+      box-sizing: border-box;
+      width: 250px;
+      padding: 5px 1em;
+      background-color: var(--base-clr);
+      border-right: 1px solid var(--line-clr);
+      position: sticky;
+      top: 0;
+      align-self: start;
+      transition: 300ms ease-in-out;
+      overflow: hidden;
+    }
+
+    #sidebar.close {
+      width: 0px;
+      padding: 0px;
+    }
+
+    #sidebar a span {
+      flex-grow: 1;
+    }
+
+    #sidebar a:hover {
+      background-color: var(--hover-clr);
+    }
+
+    #toggle-btn {
+      margin-left: auto;
+      padding: 1em;
+      border: none;
+      border-radius: .5em;
+      background: none;
+      cursor: pointer;
+      color: white;
+    }
+
+    #toggle-btn:hover {
+      background-color: var(--hover-clr);
+    }
+
+    #sidebar ul {
+      list-style: none;
+    }
+
+    #sidebar>ul>li:first-child {
+      font-weight: 900;
+    }
+
+    #sidebar a,
+    #sidebar .logo {
+      border-radius: .5em;
+      padding: .85em;
+      text-decoration: none;
+      color: var(--text-clr);
+      display: flex;
+      align-items: center;
+      gap: 1em;
+    }
+
+    /* Gallery Layout */
+    .grid-img-container,
+    .grid-video-container,
+    .grid-fav-container,
+    .grid-recycle-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+      padding: 20px;
+    }
+
+    .images,
+    .videos {
+      height: 180px;
+      width: 100%;
+      border: 2px solid var(--line-clr);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .images img,
+    .videos video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    /* Action Buttons */
+    .action-btn {
+      position: absolute;
+      top: 8px;
+      background: rgba(0, 0, 0, 0.5);
+      border: none;
+      border-radius: 50%;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 6px;
+    }
+
+    .fav-btn {
+      right: 40px;
+    }
+
+    .delete-btn {
+      right: 8px;
+    }
+
+    .fav-btn.active {
+      color: red;
+    }
+
+    /* Lightbox */
+    #lightbox {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.9);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      flex-direction: column;
+    }
+
+    #lightbox img,
+    #lightbox video {
+      max-width: 90%;
+      max-height: 80%;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    #lightbox button {
+      background: #ff4444;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    #lightbox button:hover {
+      background: #cc0000;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div><button id="toggle-btn" onclick="toggleSideBar()">☰</button></div>
+    <nav id="sidebar">
+      <ul>
+        <li><span class="logo">HS Gallery</span></li>
+        <li><a href="#" onclick="openAlbums()"><span>Albums</span></a></li>
+        <li><a href="#" onclick="openImages()"><span>Images</span></a></li>
+        <li><a href="#" onclick="openVideos()"><span>Videos</span></a></li>
+        <li><a href="#" onclick="openFavourites()"><span>Favourite </span></a></li>
+        <li><a href="#" onclick="openRecycle()"><span>Recycle Bin </span></a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Images Section -->
+    <div class="grid-img-container">
+      <div class="images">
+        <img src="https://picsum.photos/id/101/400/300" alt="Img1">
+        <button class="action-btn fav-btn">❤</button>
+        <button class="action-btn delete-btn">🗑</button>
+      </div>
+      <div class="images">
+        <img src="https://picsum.photos/id/102/400/300" alt="Img2">
+        <button class="action-btn fav-btn">❤</button>
+        <button class="action-btn delete-btn">🗑</button>
+      </div>
+      <div class="images">
+        <img src="https://picsum.photos/id/103/400/300" alt="Img3">
+        <button class="action-btn fav-btn">❤</button>
+        <button class="action-btn delete-btn">🗑</button>
+      </div>
+      <div class="images">
+        <img src="https://picsum.photos/id/104/400/300" alt="Img4">
+        <button class="action-btn fav-btn">❤</button>
+        <button class="action-btn delete-btn">🗑</button>
+      </div>
+    </div>
+
+    <!-- Videos Section -->
+    <div class="grid-video-container">
+      <div class="videos">
+        <video src="https://www.w3schools.com/html/mov_bbb.mp4"></video>
+        <button class="action-btn fav-btn">❤</button>
+        <button class="action-btn delete-btn">🗑</button>
+      </div>
+      <div class="videos">
+        <video src="https://www.w3schools.com/html/movie.mp4"></video>
+        <button class="action-btn fav-btn">❤</button>
+        <button class="action-btn delete-btn">🗑</button>
+      </div>
+    </div>
+
+    <!-- Favourites Section -->
+    <div class="grid-fav-container" style="display:none;"></div>
+
+    <!-- Recycle Bin Section -->
+    <div class="grid-recycle-container" style="display:none;"></div>
+  </main>
+
+  <!-- Lightbox -->
+  <div id="lightbox">
+    <img id="lightbox-img" src="" alt="">
+    <video id="lightbox-video" controls style="display:none;"></video>
+    <button onclick="closeLightbox()">Close</button>
+  </div>
+
+  <script>
+    const sidebar = document.getElementById('sidebar');
+    const imgContainer = document.querySelector(".grid-img-container");
+    const videoContainer = document.querySelector(".grid-video-container");
+    const favContainer = document.querySelector(".grid-fav-container");
+    const recycleContainer = document.querySelector(".grid-recycle-container");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxVideo = document.getElementById("lightbox-video");
+
+    let favourites = [];
+    let recycleBin = [];
+
+    function toggleSideBar() {
+      sidebar.classList.toggle('close');
+    }
+
+    // Show only images
+    function openImages() {
+      imgContainer.style.display = "grid";
+      videoContainer.style.display = "none";
+      favContainer.style.display = "none";
+      recycleContainer.style.display = "none";
+    }
+
+    // Show only videos
+    function openVideos() {
+      imgContainer.style.display = "none";
+      videoContainer.style.display = "grid";
+      favContainer.style.display = "none";
+      recycleContainer.style.display = "none";
+    }
+
+    // Show both (Albums)
+    function openAlbums() {
+      imgContainer.style.display = "grid";
+      videoContainer.style.display = "grid";
+      favContainer.style.display = "none";
+      recycleContainer.style.display = "none";
+    }
+
+    // Show Favourites
+    function openFavourites() {
+      imgContainer.style.display = "none";
+      videoContainer.style.display = "none";
+      favContainer.style.display = "grid";
+      recycleContainer.style.display = "none";
+      favContainer.innerHTML = "";
+
+      favourites.forEach(item => {
+        const clone = item.cloneNode(true);
+        clone.querySelectorAll(".action-btn").forEach(btn => btn.remove());
+        favContainer.appendChild(clone);
+      });
+    }
+
+    // Show Recycle Bin
+    function openRecycle() {
+      imgContainer.style.display = "none";
+      videoContainer.style.display = "none";
+      favContainer.style.display = "none";
+      recycleContainer.style.display = "grid";
+      recycleContainer.innerHTML = "";
+
+      recycleBin.forEach(item => {
+        const clone = item.cloneNode(true);
+        clone.querySelectorAll(".action-btn").forEach(btn => btn.remove());
+        recycleContainer.appendChild(clone);
+      });
+    }
+
+    // Lightbox Open for Images
+    document.querySelectorAll(".images img").forEach(img => {
+      img.addEventListener("click", function () {
+        lightbox.style.display = "flex";
+        lightboxImg.style.display = "block";
+        lightboxVideo.style.display = "none";
+        lightboxImg.src = this.src;
+      });
+    });
+
+    // Lightbox Open for Videos
+    document.querySelectorAll(".videos video").forEach(vid => {
+      vid.addEventListener("click", function () {
+        lightbox.style.display = "flex";
+        lightboxImg.style.display = "none";
+        lightboxVideo.style.display = "block";
+        lightboxVideo.src = this.src;
+      });
+    });
+
+    function closeLightbox() {
+      lightbox.style.display = "none";
+      lightboxImg.src = "";
+      lightboxVideo.src = "";
+    }
+
+    // Favourite & Delete buttons
+    document.querySelectorAll(".fav-btn").forEach(btn => {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const parent = this.parentElement;
+        if (this.classList.contains("active")) {
+          this.classList.remove("active");
+          favourites = favourites.filter(el => el !== parent);
+        } else {
+          this.classList.add("active");
+          favourites.push(parent);
+        }
+      });
+    });
+
+    document.querySelectorAll(".delete-btn").forEach(btn => {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const parent = this.parentElement;
+        recycleBin.push(parent);
+        parent.remove();
+      });
+    });
+  </script>
+</body>
+
+</html>
